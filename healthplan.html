@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BMI and Calorie Meal Planner</title>
+<style>
+    body { font-family: Arial, Helvetica, sans-serif; max-width: 900px; margin: 20px auto; padding: 0 16px; color: #222; background: #f5f7fa; }
+    h1 { text-align: center; }
+    .card { background: #fff; border: 1px solid #d5dae1; border-radius: 8px; padding: 16px 20px; margin-bottom: 18px; }
+    .row { margin-bottom: 10px; }
+    label { display: inline-block; width: 110px; font-weight: bold; }
+    input, select { padding: 5px; font-size: 1rem; width: 160px; }
+    button { padding: 8px 16px; font-size: 1rem; cursor: pointer; margin-right: 8px; }
+    #error { color: #b00020; font-weight: bold; min-height: 1.2em; }
+    .results span { font-weight: bold; }
+    #layout { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-end; }
+    #figureBox { width: 280px; height: 320px; display: flex; align-items: flex-end; justify-content: center; background: #eef2f7; border-radius: 8px; }
+    #personImg { height: 300px; width: 120px; }
+    #mealList li { margin-bottom: 4px; }
+    #mealPlanBox { display: none; }
+</style>
+</head>
+<body>
+
+<h1>BMI &amp; Daily Calorie Planner</h1>
+
+<div class="card">
+    <div class="row"><label for="weight">Weight (kg)</label><input type="text" id="weight" placeholder="e.g. 70"></div>
+    <div class="row"><label for="height">Height (cm)</label><input type="text" id="height" placeholder="e.g. 170"></div>
+    <div class="row"><label for="age">Age</label><input type="text" id="age" placeholder="e.g. 25"></div>
+    <div class="row">
+        <label for="gender">Gender</label>
+        <select id="gender">
+            <option value="Men">Men</option>
+            <option value="Women">Women</option>
+        </select>
+    </div>
+    <button id="calcBtn">Calculate</button>
+    <button id="mealBtn">Generate Meal Plan</button>
+    <p id="error"></p>
+</div>
+
+<div class="card" id="layout">
+    <div class="results">
+        <h2>Your Results</h2>
+        <p>BMI: <span id="bmiOut">--</span></p>
+        <p>Category: <span id="catOut">--</span></p>
+        <p>Basic Calories: <span id="basicOut">--</span></p>
+        <p>Calorie Target: <span id="targetOut">--</span></p>
+    </div>
+    <div id="figureBox">
+        <img id="personImg" alt="Person whose width changes with BMI">
+    </div>
+</div>
+
+<div class="card" id="mealPlanBox">
+    <h2>Suggested Meal Plan</h2>
+    <ul id="mealList"></ul>
+    <p>Total meal plan calories: <span id="totalOut">0</span> of <span id="targetOut2">0</span> target</p>
+</div>
+
+<div class="card">
+    <h2>Algorithm Explanation</h2>
+    <p>The meal plan is built by a randomized "greedy" search that is repeated many times, and the best result is kept.</p>
+    <ol>
+        <li><strong>Shuffle.</strong> A loop first puts the foods in a random order, so every click starts from a different arrangement.</li>
+        <li><strong>Pick loop.</strong> A second loop walks through the shuffled foods one at a time. For each food, an <em>if</em> statement asks: "If I add this food, will the running total still be less than or equal to the Calorie Target?" If yes, the food is added and the running total goes up. Otherwise (<em>else if</em> it is too large) it is skipped. Because a food is only added when it fits, the total can never go over the target.</li>
+        <li><strong>Fill the gap.</strong> After the first pass, there may be a few calories left. The loop goes through the foods again and adds any unused food small enough to fit in what remains.</li>
+        <li><strong>Try again and keep the best.</strong> One attempt may stop short of the target, so the whole process is repeated up to 300 times with new shuffles. After each attempt, an <em>if</em> compares the leftover calories (target minus total) to the best leftover so far, and the attempt with the smallest leftover is saved. If an attempt gets within 5 calories of the target, the loop stops early.</li>
+    </ol>
+    <p>The saved best attempt is displayed, along with its total. Since the shuffle is random, pressing "Generate Meal Plan" again usually produces a new set of foods.</p>
+</div>
+
+<script src="food_database.js"></script>
+<script>
+// ---------- Page elements ----------
+var weightBox = document.getElementById("weight");
+var heightBox = document.getElementById("height");
+var ageBox = document.getElementById("age");
+var genderBox = document.getElementById("gender");
+var errorBox = document.getElementById("error");
+var personImg = document.getElementById("personImg");
+
+// ---------- Values shared by the two buttons ----------
+var calorieTarget = 0;
+var currentWidth = 120;      // current width of the person image in pixels
+var animationTimer = null;
+
+// ---------- Person picture (an SVG so it can be stretched) ----------
+var personSvg =
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 250" preserveAspectRatio="none">' +
+    '<circle cx="50" cy="25" r="20" fill="#f2c9a0" stroke="#555" stroke-width="2"/>' +
+    '<rect x="20" y="48" width="60" height="100" rx="22" fill="#4a90d9" stroke="#555" stroke-width="2"/>' +
+    '<rect x="26" y="145" width="20" height="95" rx="8" fill="#334e68" stroke="#555" stroke-width="2"/>' +
+    '<rect x="54" y="145" width="20" height="95" rx="8" fill="#334e68" stroke="#555" stroke-width="2"/>' +
+    '</svg>';
+personImg.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(personSvg);
+
+// ---------- Read and check the inputs ----------
+function readInputs() {
+    var w = parseFloat(weightBox.value);
+    var h = parseFloat(heightBox.value);
+    var a = parseFloat(ageBox.value);
+    if (isNaN(w) || isNaN(h) || isNaN(a)) {
+        errorBox.textContent = "Please enter numbers for weight, height, and age.";
+        return null;
+    } else if (w <= 0 || h <= 0 || a <= 0) {
+        errorBox.textContent = "Weight, height, and age must be greater than zero.";
+        return null;
+    } else {
+        errorBox.textContent = "";
+        return { weight: w, height: h, age: a, gender: genderBox.value };
+    }
+}
+
+// ---------- Animation: change the width of the person to match BMI ----------
+function animatePerson(bmi) {
+    // a BMI of 22 gives the base width of 120 px
+    var targetWidth = 120 * (bmi / 22);
+    if (targetWidth < 60) {
+        targetWidth = 60;
+    } else if (targetWidth > 260) {
+        targetWidth = 260;
+    }
+
+    if (animationTimer !== null) {
+        clearInterval(animationTimer);
+    }
+    var startWidth = currentWidth;
+    var step = 0;
+    var totalSteps = 40;
+
+    animationTimer = setInterval(function () {
+        step = step + 1;
+        var progress = step / totalSteps;
+        currentWidth = startWidth + (targetWidth - startWidth) * progress;
+        personImg.style.width = currentWidth + "px";
+        if (step >= totalSteps) {
+            clearInterval(animationTimer);
+            animationTimer = null;
+        }
+    }, 25);
+}
+
+// ---------- Calculate BMI and Calorie Target ----------
+function calculate() {
+    var data = readInputs();
+    if (data === null) {
+        return false;
+    }
+
+    var bmi = data.weight / ((data.height / 100) * (data.height / 100));
+
+    var basic;
+    if (data.gender === "Men") {
+        basic = (data.weight * 10) + (data.height * 6.25) - (data.age * 5) + 5;
+    } else {
+        basic = (data.weight * 10) + (data.height * 6.25) - (data.age * 5) - 161;
+    }
+
+    var category;
+    var target;
+    if (bmi >= 30.0) {
+        category = "Obese";
+        target = basic - 750;
+    } else if (bmi >= 25.0) {
+        category = "Overweight";
+        target = basic - 500;
+    } else if (bmi >= 18.5) {
+        category = "Normal";
+        target = basic;
+    } else {
+        category = "Underweight";
+        target = basic;
+    }
+
+    calorieTarget = Math.floor(target);
+
+    document.getElementById("bmiOut").textContent = bmi.toFixed(2);
+    document.getElementById("catOut").textContent = category;
+    document.getElementById("basicOut").textContent = Math.round(basic) + " calories";
+    document.getElementById("targetOut").textContent = calorieTarget + " calories";
+    document.getElementById("targetOut2").textContent = calorieTarget;
+
+    animatePerson(bmi);
+    return true;
+}
+
+// ---------- Meal plan generator ----------
+// Puts the numbers 0..n-1 in a random order (shuffle)
+function shuffledIndexes(n) {
+    var order = [];
+    for (var i = 0; i < n; i++) {
+        order[i] = i;
+    }
+    for (var j = n - 1; j > 0; j--) {
+        var k = Math.floor(Math.random() * (j + 1));
+        var temp = order[j];
+        order[j] = order[k];
+        order[k] = temp;
+    }
+    return order;
+}
+
+function buildMealPlan(target) {
+    var bestChoice = [];        // indexes of the best foods found so far
+    var bestTotal = 0;
+    var bestLeft = target;      // calories left over for the best attempt
+
+    for (var attempt = 0; attempt < 300; attempt++) {
+        var order = shuffledIndexes(foodDatabase.length);
+        var used = [];
+        var chosen = [];
+        var chosenCount = 0;
+        var total = 0;
+        var i;
+
+        for (i = 0; i < foodDatabase.length; i++) {
+            used[i] = false;
+        }
+
+        // Pass 1: add a food only if it still fits under the target
+        for (i = 0; i < order.length; i++) {
+            var food = order[i];
+            if (total + foodDatabase[food].cal <= target) {
+                total = total + foodDatabase[food].cal;
+                used[food] = true;
+                chosen[chosenCount] = food;
+                chosenCount = chosenCount + 1;
+            } else if (total + foodDatabase[food].cal > target) {
+                // too many calories, skip it
+            }
+        }
+
+        // Pass 2: fill the small gap that may remain with unused foods
+        for (i = 0; i < order.length; i++) {
+            var food2 = order[i];
+            if (used[food2] === false && total + foodDatabase[food2].cal <= target) {
+                total = total + foodDatabase[food2].cal;
+                used[food2] = true;
+                chosen[chosenCount] = food2;
+                chosenCount = chosenCount + 1;
+            }
+        }
+
+        // Keep this attempt only if it is closer to the target than the best so far
+        var left = target - total;
+        if (attempt === 0 || left < bestLeft) {
+            bestLeft = left;
+            bestTotal = total;
+            bestChoice = chosen;
+        }
+        if (bestLeft <= 5) {
+            break;
+        }
+    }
+
+    return { foods: bestChoice, total: bestTotal };
+}
+
+function generateMealPlan() {
+    var ok = calculate();
+    if (ok === false) {
+        return;
+    }
+    var list = document.getElementById("mealList");
+    list.innerHTML = "";
+    document.getElementById("mealPlanBox").style.display = "block";
+
+    if (calorieTarget < 2) {
+        var msg = document.createElement("li");
+        msg.textContent = "The calorie target is too low to build a meal plan.";
+        list.appendChild(msg);
+        document.getElementById("totalOut").textContent = "0";
+        return;
+    }
+
+    var plan = buildMealPlan(calorieTarget);
+    for (var i = 0; i < plan.foods.length; i++) {
+        var item = document.createElement("li");
+        var food = foodDatabase[plan.foods[i]];
+        item.textContent = food.name + " - " + food.cal + " cal";
+        list.appendChild(item);
+    }
+    document.getElementById("totalOut").textContent = plan.total;
+}
+
+// ---------- Button events (no inline handlers) ----------
+document.getElementById("calcBtn").addEventListener("click", calculate);
+document.getElementById("mealBtn").addEventListener("click", generateMealPlan);
+</script>
+</body>
+</html>
