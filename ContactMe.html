@@ -3,135 +3,164 @@
 
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Contact Me - Riley Stroud</title>
     <link rel="stylesheet" href="css/main.css">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <style>
+        /* Leave room for the fixed navigation bar */
+        body { padding-top: 70px; }
+    </style>
 </head>
 
 <body>
 
+    <!-- Navigation bar: fixed to top, bootstrap background color class bg-primary -->
     <header>
-        <h1>Fill out the form:</h1>
-
-        <nav>
-            <a href="index.html">Home</a>
+        <nav class="navbar navbar-expand-md navbar-dark bg-primary fixed-top shadow">
+            <div class="container">
+                <a class="navbar-brand fw-bold" href="index.html">Riley Stroud</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="mainNav">
+                    <!-- Font weight class fw-semibold applied to the list -->
+                    <ul class="navbar-nav ms-auto fw-semibold">
+                        <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+                        <li class="nav-item"><a class="nav-link" href="index.html#assignment">Assignments</a></li>
+                        <li class="nav-item"><a class="nav-link active" aria-current="page" href="ContactMe.html">Contact</a></li>
+                    </ul>
+                </div>
+            </div>
         </nav>
     </header>
 
-    <main>
+    <main class="container my-4">
 
-        <section>
-            <h2>Video:</h2>
+        <h1 class="h2 mb-4 text-center">Fill out the form:</h1>
 
-            <iframe width="560" height="315" src="https://www.youtube.com/embed/NK_jgNOmisc?si=4OWqUaOf6KAP9pc5" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+        <!-- Video and form side by side on large screens, stacked on small screens -->
+        <div class="row g-4">
 
-            <p>Watch the video above and leave your feedback below.</p>
-        </section>
+            <section class="col-lg-6">
+                <h2 class="h4 mb-3">Video:</h2>
 
-        <section>
+                <!-- Border on video frame (border, border-3, border-primary, rounded, shadow-sm) -->
+                <div class="ratio ratio-16x9 border border-3 border-primary rounded shadow-sm overflow-hidden">
+                    <iframe src="https://www.youtube.com/embed/NK_jgNOmisc?si=4OWqUaOf6KAP9pc5" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                </div>
 
-            <h2>Feedback Form:</h2>
+                <p class="mt-3">Watch the video above and leave your feedback in the form.</p>
+            </section>
 
-            <form name="feedback" action="#" method="post">
+            <section class="col-lg-6">
 
-                <p>
-                    <label for="fname">First Name:</label><br>
-                    <input type="text" id="fname" name="fname" placeholder="anonymous" required>
-                </p>
+                <h2 class="h4 mb-3">Feedback Form:</h2>
 
-                <p>
-                    <label for="lname">Last Name:</label><br>
-                    <input type="text" id="lname" name="lname" placeholder="anonymous" required>
-                </p>
+                <form name="feedback" action="#" method="post" class="p-3 border rounded shadow-sm bg-light">
 
-                <p>
-                    <label for="mail">Email:</label><br>
-                    <input type="email" id="mail" name="mail" placeholder="name@domain.com">
-                </p>
+                    <div class="row g-2 mb-3">
+                        <div class="col-md">
+                            <div class="form-floating">
+                                <input type="text" class="form-control" id="fname" name="fname" placeholder="anonymous" required>
+                                <label for="fname">First Name</label>
+                            </div>
+                        </div>
+                        <div class="col-md">
+                            <div class="form-floating">
+                                <input type="text" class="form-control" id="lname" name="lname" placeholder="anonymous" required>
+                                <label for="lname">Last Name</label>
+                            </div>
+                        </div>
+                    </div>
 
-                <p>
-                    <strong>Would you recommend this website?</strong><br>
+                    <div class="mb-3">
+                        <div class="form-floating">
+                            <input type="email" class="form-control" id="mail" name="mail" placeholder="name@domain.com" aria-describedby="mailHelp">
+                            <label for="mail">Email</label>
+                        </div>
+                        <small id="mailHelp" class="form-text text-muted">Your email will never be shared with anyone else.</small>
+                    </div>
 
-                    <input type="radio" id="yes" name="recommend" value="Yes">
+                    <fieldset class="mb-3">
+                        <legend class="fs-6 fw-bold">Would you recommend this website?</legend>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" id="yes" name="recommend" value="Yes">
+                            <label class="form-check-label" for="yes">Yes</label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" id="no" name="recommend" value="No">
+                            <label class="form-check-label" for="no">No</label>
+                        </div>
+                    </fieldset>
 
-                    <label for="yes">Yes</label>
+                    <div class="form-floating mb-3">
+                        <select class="form-select" id="favorite" name="favorite">
+                            <option>Google</option>
+                            <option>Facebook</option>
+                            <option>Twitter/X</option>
+                            <option>YouTube</option>
+                            <option>Time</option>
+                        </select>
+                        <label for="favorite">Favorite Website</label>
+                    </div>
 
-                    <input type="radio" id="no" name="recommend" value="No">
+                    <div class="mb-3">
+                        <label for="rating" class="form-label">Rate this website (1-10):</label>
+                        <div class="d-flex align-items-center gap-2">
+                            <span>1</span>
+                            <input type="range" class="form-range" id="rating" name="rating" min="1" max="10">
+                            <span>10</span>
+                        </div>
+                    </div>
 
-                    <label for="no">No</label>
-                </p>
+                    <div class="form-floating mb-3">
+                        <textarea class="form-control" id="comment" name="comment" placeholder="Comments" style="height: 120px"></textarea>
+                        <label for="comment">Comments</label>
+                    </div>
 
-                <p>
-                    <label for="favorite">Favorite Website:</label><br>
+                    <!-- Extra HTML5 Features -->
 
-                    <select id="favorite" name="favorite">
+                    <div class="form-floating mb-3">
+                        <input type="date" class="form-control" id="birthday" name="birthday" placeholder="Birthday">
+                        <label for="birthday">Birthday</label>
+                    </div>
 
-                        <option>Google</option>
-                        <option>Facebook</option>
-                        <option>Twitter/X</option>
-                        <option>YouTube</option>
-                        <option>Time</option>
+                    <div class="form-floating mb-3">
+                        <input type="tel" class="form-control" id="phonenumber" name="phonenumber" placeholder="###-###-####" pattern="\d{3}-\d{3}-\d{4}">
+                        <label for="phonenumber">Phone Number (###-###-####)</label>
+                    </div>
 
-                    </select>
+                    <div class="form-floating mb-3">
+                        <input type="url" class="form-control" id="website" name="website" placeholder="https://example.com">
+                        <label for="website">Personal Website</label>
+                    </div>
 
-                </p>
+                    <div class="d-flex gap-2">
+                        <input type="submit" class="btn btn-primary" value="Submit">
+                        <input type="reset" class="btn btn-outline-secondary" value="Reset">
+                    </div>
 
-                <p>
-                    <label for="rating">Rate this website (1-10):</label><br>
+                </form>
 
-                   0 <input type="range" id="rating" name="rating" min="1" max="10"> 10 
-                </p>
-
-                <p>
-                    <label for="comment">Comments:</label><br>
-
-                    <textarea id="comment" name="comment" rows="5" cols="40"></textarea>
-                </p>
-
-                <!-- Extra HTML5 Features -->
-
-                <p>
-                    <label for="birthday">Birthday:</label><br>
-
-                    <input type="date" id="birthday" name="birthday">
-                </p>
-
-                <p> <label for="phonenumber">PhoneNumber:</label><br>
-					<input type="tel" id="phonenumber" name="phonenumber" placeholder="(###)-###-####" pattern="\d{3}-\d{3}-\d{4}"> 
-				</p>
-
-                <p>
-                    <label for="website">Personal Website:</label><br>
-
-                    <input type="url" id="website" name="website" placeholder="https://example.com">
-                </p>
-
-                <p>
-                    <input type="submit" value="Submit">
-
-                    <input type="reset" value="Reset">
-                </p>
-
-            </form>
-
-        </section>
+            </section>
+        </div>
 
     </main>
 
-    <footer>
+    <footer class="bg-light border-top py-3 mt-4 text-center">
 
-        <address>
-            <p>Email:
-                <a href="mailto:Jrstroud@usca.edu">
-                    Jrstroud@usca.edu
-                </a>
+        <address class="mb-1">
+            <p class="mb-0">Email:
+                <a href="mailto:Jrstroud@usca.edu">Jrstroud@usca.edu</a>
             </p>
         </address>
 
-        <p>&copy; 2026 Riley Stroud</p>
+        <p class="mb-0">&copy; 2026 Riley Stroud</p>
 
     </footer>
 
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 
 </html>
